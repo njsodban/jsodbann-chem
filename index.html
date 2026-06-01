@@ -1,0 +1,1021 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCR B Salters Chemistry Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,300;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0f;
+    --surface: #161618;
+    --card-bg: #1c1c1f;
+    --card-back: #13131a;
+    --border: #2a2a30;
+    --accent: #c8a96e;
+    --accent2: #7eb8c8;
+    --accent3: #b87ec8;
+    --text: #e8e4dc;
+    --text-dim: #8a8880;
+    --text-muted: #4a4a50;
+    --green: #7ec89a;
+    --red: #c87e7e;
+    --yellow: #c8c47e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Header */
+  header {
+    width: 100%;
+    padding: 2rem 2rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #0a0a10 0%, var(--bg) 100%);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  header p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Module Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 1rem 1.5rem;
+    justify-content: center;
+    max-width: 900px;
+    width: 100%;
+  }
+
+  .tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 2rem;
+    padding: 0.5rem 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .stat span { color: var(--text); font-weight: 600; }
+  .stat.correct span { color: var(--green); }
+  .stat.wrong span { color: var(--red); }
+
+  /* Main area */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.5rem 3rem;
+    width: 100%;
+    max-width: 780px;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    width: 100%;
+    max-width: 620px;
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-bar-bg {
+    height: 3px;
+    background: var(--border);
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-align: right;
+    margin-top: 0.4rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* Card container */
+  .card-scene {
+    width: 100%;
+    max-width: 620px;
+    perspective: 1400px;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    min-height: 300px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+
+  .card-inner.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    min-height: 300px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-front {
+    background: var(--card-bg);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .card-back {
+    background: var(--card-back);
+    transform: rotateY(180deg);
+    border-color: #2a2a40;
+  }
+
+  .card-module-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1.2rem;
+  }
+
+  .card-front .card-module-tag { color: var(--accent); opacity: 0.7; }
+
+  .card-question {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--text);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.9; }
+  }
+
+  .card-answer {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .card-answer strong {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  .card-answer em {
+    color: var(--accent2);
+    font-style: italic;
+  }
+
+  .card-answer .eq {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--yellow);
+    background: rgba(200,196,126,0.07);
+    border-left: 2px solid var(--yellow);
+    padding: 0.5rem 0.9rem;
+    margin: 0.6rem 0;
+    display: block;
+    line-height: 1.5;
+  }
+
+  .card-answer ul {
+    padding-left: 1.2rem;
+    margin: 0.5rem 0;
+  }
+
+  .card-answer li {
+    margin: 0.25rem 0;
+    font-size: 1rem;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 0.8rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 620px;
+  }
+
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.6rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { transform: translateY(-1px); }
+  .btn.flip-btn { border-color: var(--accent2); color: var(--accent2); }
+  .btn.flip-btn:hover { background: rgba(126,184,200,0.1); }
+
+  .rating-row {
+    display: flex;
+    gap: 0.6rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 620px;
+    margin-top: 0.6rem;
+  }
+
+  .rating-row p {
+    width: 100%;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .btn-again { border-color: var(--red); color: var(--red); }
+  .btn-again:hover { background: rgba(200,126,126,0.12); }
+  .btn-hard { border-color: var(--yellow); color: var(--yellow); }
+  .btn-hard:hover { background: rgba(200,196,126,0.1); }
+  .btn-good { border-color: var(--green); color: var(--green); }
+  .btn-good:hover { background: rgba(126,200,154,0.1); }
+  .btn-easy { border-color: var(--accent3); color: var(--accent3); }
+  .btn-easy:hover { background: rgba(184,126,200,0.1); }
+
+  /* Completed screen */
+  .done-screen {
+    text-align: center;
+    padding: 3rem 2rem;
+    display: none;
+  }
+
+  .done-screen h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .done-screen p {
+    color: var(--text-dim);
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+
+  .done-stats {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .done-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    text-align: center;
+  }
+
+  .done-stat .val {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    display: block;
+  }
+
+  .done-stat .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* hidden */
+  .hidden { display: none !important; }
+
+  /* Card entrance */
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card-scene { animation: cardIn 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>OCR B Salters Chemistry</h1>
+  <p>Revision Flashcards · All Modules</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="stats-bar">
+  <div class="stat">Deck: <span id="statTotal">—</span></div>
+  <div class="stat">Remaining: <span id="statRemaining">—</span></div>
+  <div class="stat correct">Correct: <span id="statCorrect">0</span></div>
+  <div class="stat wrong">Again: <span id="statAgain">0</span></div>
+</div>
+
+<main>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 0</div>
+  </div>
+
+  <div class="card-scene" id="cardScene" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face card-front" id="cardFront">
+        <div class="card-module-tag" id="frontTag">—</div>
+        <div class="card-question" id="cardQuestion">Loading cards…</div>
+        <div class="card-hint">Click to reveal answer</div>
+      </div>
+      <div class="card-face card-back" id="cardBack">
+        <div class="card-module-tag" id="backTag">—</div>
+        <div class="card-answer" id="cardAnswer"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row" id="flipBtnRow">
+    <button class="btn flip-btn" onclick="flipCard()">Reveal Answer</button>
+  </div>
+
+  <div class="rating-row hidden" id="ratingRow">
+    <p>How well did you know this?</p>
+    <button class="btn btn-again" onclick="rateCard(0)">Again</button>
+    <button class="btn btn-hard" onclick="rateCard(1)">Hard</button>
+    <button class="btn btn-good" onclick="rateCard(2)">Good</button>
+    <button class="btn btn-easy" onclick="rateCard(3)">Easy</button>
+  </div>
+
+  <div class="done-screen" id="doneScreen">
+    <h2>Round Complete</h2>
+    <p>You've worked through all cards in this deck.<br>Keep reviewing to lock them in.</p>
+    <div class="done-stats">
+      <div class="done-stat"><span class="val" id="doneCorrect" style="color:var(--green)">—</span><span class="lbl">Good / Easy</span></div>
+      <div class="done-stat"><span class="val" id="doneHard" style="color:var(--yellow)">—</span><span class="lbl">Hard</span></div>
+      <div class="done-stat"><span class="val" id="doneAgain" style="color:var(--red)">—</span><span class="lbl">Again</span></div>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-top:0">
+      <button class="btn flip-btn" onclick="restartDeck()">Restart All Cards</button>
+      <button class="btn btn-again" onclick="restartAgain()">Review Missed Only</button>
+    </div>
+  </div>
+</main>
+
+<script>
+// ─── CARD DATA ─────────────────────────────────────────────────────────────
+const allCards = [
+
+// ══════════════════════════════════════════════════════
+// EL — Elements of Life
+// ══════════════════════════════════════════════════════
+{m:'EL', q:'Define Atomic Number, Mass Number, and Isotope.',
+ a:`<strong>Atomic Number:</strong> the number of protons in an atom's nucleus — unique to each element.<br><br><strong>Mass Number:</strong> total number of protons + neutrons in the nucleus.<br><br><strong>Isotope:</strong> atoms of the same element with the same number of protons but a different number of neutrons.`},
+
+{m:'EL', q:'What is Relative Atomic Mass, and how does it differ from Relative Isotopic Mass?',
+ a:`<strong>Relative Isotopic Mass:</strong> the mass of one individual isotope relative to 1/12th the mass of C-12.<br><br><strong>Relative Atomic Mass:</strong> the <em>weighted average</em> mass of an atom, taking into account the relative abundance of all its isotopes, also relative to 1/12th of C-12.`},
+
+{m:'EL', q:'State Avogadro\'s Constant and explain what a mole is.',
+ a:`<strong>Avogadro's Constant (Nₐ)</strong> = 6.02 × 10²³ particles per mole.<br><br>A <strong>mole</strong> is the amount of substance that contains the same number of particles as there are atoms in 12 g of carbon-12. The molar mass M (g mol⁻¹) has the same numerical value as the relative mass.`},
+
+{m:'EL', q:'Distinguish between molecular formula and empirical formula, and describe how to derive an empirical formula.',
+ a:`<strong>Molecular formula:</strong> the exact number of each atom in one molecule (e.g. C₂H₄).<br><strong>Empirical formula:</strong> the simplest whole-number ratio of atoms (e.g. CH₂).<br><br><strong>To derive:</strong><ul><li>Assume 100 g — the % directly gives grams.</li><li>Divide each mass by its molar mass to get moles.</li><li>Divide all values by the smallest.</li><li>Round to the nearest whole number.</li></ul>`},
+
+{m:'EL', q:'How is percentage yield calculated, and why is the actual yield almost always less than theoretical?',
+ a:`<span class="eq">% yield = (actual yield ÷ theoretical yield) × 100</span>Actual yield is lower due to: evaporation/losses to environment, incomplete reactions, and product remaining on apparatus.`},
+
+{m:'EL', q:'What is water of crystallisation? Give a worked example using MgCl₂·xH₂O.',
+ a:`Water molecules incorporated into a compound's crystal lattice. Formula shown with a dot: e.g. MgCl₂·7H₂O.<br><br><strong>Example:</strong> 2.53 g of MgCl₂·xH₂O heated → 1.17 g solid remains.<br>Water lost = 1.36 g = 0.0756 mol. Anhydrous MgCl₂ = 0.0122 mol. Ratio ≈ 1:6 → <strong>MgCl₂·6H₂O</strong>.`},
+
+{m:'EL', q:'Describe nuclear fusion and why it requires extreme conditions.',
+ a:`<strong>Fusion</strong> is the joining of two small nuclei under very high temperature and pressure to form a heavier nucleus, releasing energy.<br><br>Extreme conditions are needed to overcome the <strong>electrostatic repulsion</strong> between the positively charged nuclei. These conditions do not occur naturally on Earth but do inside stars.`},
+
+{m:'EL', q:'Explain Bohr\'s Theory of atomic emission and absorption spectra.',
+ a:`Electrons exist in <strong>fixed, quantised energy levels</strong>. When excited (heated), electrons jump to higher levels. When they drop back, energy is released as electromagnetic light of specific frequencies:<br><span class="eq">ΔE = h × f</span>This produces <strong>emission spectra</strong> (coloured lines on black) and <strong>absorption spectra</strong> (black lines on colour) — both element-specific.`},
+
+{m:'EL', q:'What colours do the following metal ions produce in a flame test? Li⁺, Na⁺, K⁺, Ca²⁺, Ba²⁺, Cu²⁺.',
+ a:`<ul><li><strong>Li⁺</strong> — bright red</li><li><strong>Na⁺</strong> — yellow</li><li><strong>K⁺</strong> — lilac</li><li><strong>Ca²⁺</strong> — dark red</li><li><strong>Ba²⁺</strong> — green</li><li><strong>Cu²⁺</strong> — blue-green</li></ul>`},
+
+{m:'EL', q:'Describe the subshell structure of electrons and state capacities of s, p, d, f subshells.',
+ a:`Shells are divided into subshells: <strong>s (2e⁻), p (6e⁻), d (10e⁻), f (14e⁻)</strong>. Each orbital holds up to 2 electrons (spin-paired).<br><br>Orbitals fill singly before pairing. Important exception: <strong>4s fills before 3d</strong>.<br><br>e.g. Na = 1s²2s²2p⁶3s¹`},
+
+{m:'EL', q:'What are the shapes of s and p orbitals?',
+ a:`<strong>s orbital:</strong> spherical — an electron can be found anywhere in a spherical region around the nucleus.<br><br><strong>p orbital:</strong> dumbbell / figure-eight shaped — two lobes of electron density either side of the nucleus. Three p orbitals fit along the x, y, z axes.`},
+
+{m:'EL', q:'Describe periodic trends in melting point across Period 2 and 3.',
+ a:`Melting points <strong>increase</strong> from Group 1 to Group 4 (metallic bonds strengthen due to increasing charge density). <strong>C and Si</strong> form giant covalent structures → very high m.p. Groups 5–7 form <strong>simple molecules</strong> → weak intermolecular forces → low m.p. Noble gases are monatomic → lowest m.p.`},
+
+{m:'EL', q:'Compare ionic, metallic, and covalent network bonding and structures.',
+ a:`<strong>Ionic:</strong> rigid 3D lattice of alternating +/− ions; high m.p., conducts when molten/dissolved.<br><br><strong>Metallic:</strong> cations in a 'sea' of delocalised electrons; high m.p., conducts as solid, ductile.<br><br><strong>Covalent network (giant covalent):</strong> atoms linked by covalent bonds (e.g. diamond, SiO₂); very high m.p., generally non-conducting (graphite is exception), insoluble.`},
+
+{m:'EL', q:'What are Group 2 trends in reactivity, hydroxide solubility, carbonate solubility, and carbonate thermal stability?',
+ a:`Going <em>down</em> Group 2:<ul><li>Reactivity with water <strong>increases</strong></li><li>Solubility of hydroxides <strong>increases</strong> (pH of solutions rises)</li><li>Solubility of carbonates <strong>decreases</strong></li><li>Thermal stability of carbonates <strong>increases</strong></li></ul>`},
+
+{m:'EL', q:'Explain why Group 2 carbonate thermal stability increases down the group (charge density argument).',
+ a:`Smaller ions (top of group) have <strong>higher charge density</strong>, so they exert a greater polarising effect on the large, polarisable CO₃²⁻ ion. This <em>weakens</em> the C–O bonds, making the carbonate easier to decompose at lower temperatures. Larger ions (bottom) have lower charge density → less distortion → greater thermal stability.`},
+
+{m:'EL', q:'Define first ionisation enthalpy and explain trends across a period and down a group.',
+ a:`<strong>First ionisation enthalpy:</strong> energy required to remove one mole of the most loosely held electrons from one mole of gaseous atoms.<br><span class="eq">X(g) → X⁺(g) + e⁻</span><strong>Across a period:</strong> increases (nuclear charge ↑, same shielding).<br><strong>Down a group:</strong> decreases (atomic radius ↑, more shielding → outer e⁻ easier to remove).`},
+
+{m:'EL', q:'What precipitate colours are produced when NaOH is added to solutions of: Ag⁺, Ca²⁺, Cu²⁺, Pb²⁺, Fe²⁺, Fe³⁺, Zn²⁺, Al³⁺?',
+ a:`<ul><li>Ag⁺ → <strong>brown</strong> (Ag₂O)</li><li>Ca²⁺ → <strong>white</strong> (Ca(OH)₂)</li><li>Cu²⁺ → <strong>blue</strong> (Cu(OH)₂)</li><li>Pb²⁺ → <strong>white</strong> (Pb(OH)₂)</li><li>Fe²⁺ → <strong>green</strong> (Fe(OH)₂)</li><li>Fe³⁺ → <strong>red-brown</strong> (Fe(OH)₃)</li><li>Zn²⁺ → white ppt, <em>redissolves in excess NaOH</em></li><li>Al³⁺ → white ppt, <em>redissolves in excess NaOH</em></li></ul>`},
+
+{m:'EL', q:'Describe the test for halide ions using silver nitrate. What are the precipitate colours and what happens with ammonia solution?',
+ a:`Add dilute HNO₃ then AgNO₃:<ul><li>Cl⁻ → <strong>white</strong> AgCl — dissolves in <em>dilute</em> ammonia</li><li>Br⁻ → <strong>cream</strong> AgBr — dissolves in <em>concentrated</em> ammonia</li><li>I⁻ → <strong>yellow</strong> AgI — <em>does not dissolve</em> in ammonia</li></ul>Test for sulfates before halides to avoid false positives.`},
+
+{m:'EL', q:'How do you test for sulfate ions (SO₄²⁻)?',
+ a:`Add dilute HCl followed by <strong>barium chloride (BaCl₂)</strong> or barium nitrate solution.<br><br>A <strong>white precipitate of BaSO₄</strong> forms. Test for carbonates first to avoid false positives.`},
+
+{m:'EL', q:'What are the three main methods for preparing salts, and when is each used?',
+ a:`<strong>1. Acid + Alkali (titration):</strong> use when both acid and alkali are soluble — titrate to find exact neutralisation volumes.<br><br><strong>2. Acid + Insoluble Base:</strong> add excess base to acid, filter off unreacted base, crystallise filtrate.<br><br><strong>3. Precipitation:</strong> mix two solutions containing the desired ions — filter, wash, dry the insoluble precipitate.`},
+
+{m:'EL', q:'Explain Group 2 metal oxides and hydroxides reacting with water and with acids.',
+ a:`<strong>With water:</strong> form alkaline solutions.<br><span class="eq">M(s) + 2H₂O(l) → M(OH)₂(aq) + H₂(g)</span><strong>With acids (oxides):</strong><span class="eq">MO(s) + 2HCl(aq) → MCl₂(aq) + H₂O(l)</span><strong>With acids (hydroxides):</strong><span class="eq">M(OH)₂(s) + H₂SO₄(aq) → MSO₄(aq) + 2H₂O(l)</span>`},
+
+// ══════════════════════════════════════════════════════
+// DF — Developing Fuels
+// ══════════════════════════════════════════════════════
+{m:'DF', q:'Define exothermic and endothermic reactions.',
+ a:`<strong>Exothermic:</strong> releases energy to surroundings; energy released making products bonds > energy absorbed breaking reactant bonds. ΔH is negative.<br><br><strong>Endothermic:</strong> absorbs energy from surroundings; energy absorbed breaking reactant bonds > energy released making product bonds. ΔH is positive.`},
+
+{m:'DF', q:'State the four standard enthalpy change definitions (combustion, formation, reaction, neutralisation).',
+ a:`<strong>Combustion (ΔcH°):</strong> enthalpy when 1 mol of substance is completely burned in O₂ under standard conditions.<br><strong>Formation (ΔfH°):</strong> enthalpy when 1 mol is formed from its elements in standard states (elements in standard states = 0).<br><strong>Reaction (ΔrH°):</strong> enthalpy when molar quantities react under standard conditions.<br><strong>Neutralisation:</strong> enthalpy when 1 mol H⁺ reacts with 1 mol OH⁻ to form 1 mol water.`},
+
+{m:'DF', q:'What are standard conditions?',
+ a:`<strong>298 K, 1 atm, 1 mol dm⁻³</strong>. These allow comparison of enthalpy changes between reactions.`},
+
+{m:'DF', q:'State the equation for calculating energy transferred from a calorimetry experiment.',
+ a:`<span class="eq">q (J) = m (g) × c (J g⁻¹ K⁻¹) × ΔT (K)</span>To find enthalpy change: calculate q, then divide by the number of moles of reaction.`},
+
+{m:'DF', q:'State Hess\'s Law and explain how to use it.',
+ a:`<strong>Hess's Law:</strong> the enthalpy change for a reaction is independent of the intermediate steps, as long as initial and final conditions are the same.<br><br>Construct a Hess cycle: follow arrows to the products — go <em>with</em> an arrow → add; go <em>against</em> → subtract.`},
+
+{m:'DF', q:'Define average bond enthalpy and state how to calculate reaction enthalpy from bond enthalpies.',
+ a:`<strong>Average bond enthalpy:</strong> average energy required to break 1 mol of a particular bond in gaseous reactants.<br><span class="eq">ΔH ≈ Σ(bonds broken) − Σ(bonds made)</span>Bond breaking is endothermic; bond making is exothermic.`},
+
+{m:'DF', q:'Describe the difference between σ bonds and π bonds.',
+ a:`<strong>σ bond (sigma):</strong> formed by direct end-on overlap of orbitals; electrons are between the nuclei. Stronger than π.<br><br><strong>π bond (pi):</strong> formed by sideways overlap of p orbitals; two regions of electron density above and below the σ bond. Present in double and triple bonds alongside σ.<br><br>A C=C double bond is stronger than C−C because the total bond enthalpy = σ + π.`},
+
+{m:'DF', q:'State the ideal gas equation and the molar volume of gas at RTP.',
+ a:`<span class="eq">PV = nRT  (R = 8.31 J K⁻¹ mol⁻¹)</span>At RTP (room temperature and pressure), the <strong>molar volume = 24.0 dm³ mol⁻¹</strong>.<br>1 dm³ = 1000 cm³.`},
+
+{m:'DF', q:'Name and define the types of structural and stereoisomerism.',
+ a:`<strong>Structural isomers</strong> — same molecular formula, atoms bonded in different orders:<ul><li><em>Chain</em> — different carbon skeleton</li><li><em>Position</em> — functional group at a different position</li><li><em>Functional group</em> — different functional group</li></ul><strong>Stereoisomers</strong> — same bonding, different spatial arrangement:<ul><li><em>cis/Z</em> — substituents on same side of C=C</li><li><em>trans/E</em> — substituents on opposite sides</li></ul>`},
+
+{m:'DF', q:'Explain the mechanism of electrophilic addition of Br₂ to an alkene.',
+ a:`1. Br–Br approaches the C=C, inducing a dipole (Brδ⁺ closer to double bond).<br>2. Brδ⁺ attacks the C=C — accepts 2 electrons → forms a <strong>carbocation</strong> intermediate + Br⁻.<br>3. Br⁻ then attacks the carbocation, forming the dibromoalkane.<br><br>The bromine <strong>decolourise test</strong> (orange → colourless) indicates unsaturation.`},
+
+{m:'DF', q:'How can you prove the existence of a carbocation intermediate in electrophilic addition of Br₂?',
+ a:`Add Cl⁻ ions to the reaction mixture. If a carbocation intermediate forms, Cl⁻ can attack it <em>instead</em> of Br⁻, producing a <strong>bromo-chloro-alkane product</strong>. This mixed product can only form if a positively charged intermediate (open to nucleophilic attack) exists.`},
+
+{m:'DF', q:'Describe electrophilic addition of H₂O to ethene (two routes).',
+ a:`<strong>Direct (industrial):</strong> ethene + water, high pressure and temperature, H₃PO₄ catalyst → ethanol.<br><br><strong>Indirect (cold):</strong><ul><li>Ethene + H₂SO₄ → ethyl hydrogen sulfate</li><li>Ethyl hydrogen sulfate + cold water → ethanol + H₂SO₄</li></ul>`},
+
+{m:'DF', q:'What are the general formulae for alkanes, alkenes, cycloalkanes, and alcohols?',
+ a:`<ul><li><strong>Alkanes:</strong> CₙH₂ₙ₊₂ (suffix: -ane)</li><li><strong>Alkenes:</strong> CₙH₂ₙ (suffix: -ene)</li><li><strong>Cycloalkanes:</strong> CₙH₂ₙ (suffix: -ane)</li><li><strong>Alcohols:</strong> CₙH₂ₙ₊₁OH (suffix: -ol)</li></ul>`},
+
+{m:'DF', q:'State the carbon number prefixes from 1–10.',
+ a:`<ul><li>1 → <strong>Meth-</strong></li><li>2 → <strong>Eth-</strong></li><li>3 → <strong>Prop-</strong></li><li>4 → <strong>But-</strong></li><li>5 → <strong>Pent-</strong></li><li>6 → <strong>Hex-</strong></li><li>7 → <strong>Hept-</strong></li><li>8 → <strong>Oct-</strong></li><li>9 → <strong>Non-</strong></li><li>10 → <strong>Dec-</strong></li></ul>`},
+
+{m:'DF', q:'What is cracking, why is it done, and how is it performed in the lab?',
+ a:`<strong>Cracking</strong> breaks long-chain alkanes into shorter, more useful hydrocarbons and alkenes. It is a <strong>random</strong> process.<br><br><strong>Lab method:</strong> clamp a horizontal boiling tube with mineral wool soaked in hydrocarbon at one end and porcelain chips (catalyst) in the centre. Collect gas over water in an inverted tube. Remove collection vessel before stopping heating to prevent suck-back.`},
+
+{m:'DF', q:'Define: Catalyst, Heterogeneous Catalysis, and Catalyst Poison.',
+ a:`<strong>Catalyst:</strong> substance that speeds a reaction and can be recovered chemically unchanged.<br><strong>Heterogeneous catalysis:</strong> catalyst and reactants are in <em>different</em> states.<br><strong>Catalyst poison:</strong> substance that blocks active sites on a catalyst surface, stopping it working.<br><br>Steps: adsorption → bond weakening/breaking → radical formation → reaction → desorption.`},
+
+{m:'DF', q:'List the main atmospheric pollutants from burning fuels and their effects.',
+ a:`<ul><li><strong>CO</strong> — toxic; binds to haemoglobin; photochemical smog.</li><li><strong>CO₂</strong> — greenhouse effect.</li><li><strong>NOₓ</strong> — acid rain; photochemical smog.</li><li><strong>SOₓ</strong> — acid rain; toxic; from sulfur impurities.</li><li><strong>Unburnt hydrocarbons</strong> — toxic; smog.</li><li><strong>Particulates</strong> — respiratory damage.</li></ul>Catalytic converters convert CO, NOₓ, and hydrocarbons to CO₂, N₂, and H₂O.`},
+
+{m:'DF', q:'What are the advantages and disadvantages of biodiesel vs hydrogen fuel?',
+ a:`<strong>Biodiesel:</strong> carbon-neutral in theory, biodegradable, low sulfur emissions, but produces more NOₓ and CO₂ still emitted in distribution.<br><br><strong>Hydrogen:</strong> renewable (via electrolysis), no carbon emissions, high energy density theoretically — but energy-intensive to produce (often uses fossil fuels), less energy-dense than petrol, produces NOₓ in engines at high temperature, and is hard to store.`},
+
+{m:'DF', q:'What is the difference between aliphatic and aromatic compounds?',
+ a:`<strong>Aliphatic:</strong> compounds that do <em>not</em> contain a benzene ring.<br><strong>Aromatic (Arene):</strong> compounds that contain one or more benzene rings.`},
+
+{m:'DF', q:'Describe addition polymerisation — mechanism and monomer requirements.',
+ a:`Alkene monomers with C=C double bonds join together. The π bond breaks and the carbons form new C–C bonds with adjacent monomers, building a long chain polymer.<br><br>Result: one type of monomer, no by-products. E.g. poly(ethene) from ethene monomers.`},
+
+// ══════════════════════════════════════════════════════
+// ES — Elements of the Sea
+// ══════════════════════════════════════════════════════
+{m:'ES', q:'State the physical properties of the Group 7 halogens (F₂, Cl₂, Br₂, I₂) at room temperature and trends.',
+ a:`<ul><li>F₂ — pale yellow gas</li><li>Cl₂ — green gas</li><li>Br₂ — dark red liquid</li><li>I₂ — shiny grey solid (sublimes to purple vapour)</li></ul>Trends <em>down</em> the group: darker, higher m.p./b.p., gas→liquid→solid, less volatile. They are more soluble in organic solvents than water.`},
+
+{m:'ES', q:'Explain the trend in reactivity of halogens as oxidising agents down Group 7.',
+ a:`Reactivity (oxidising power) <strong>decreases</strong> down the group. Smaller atoms (e.g. F) have stronger nuclear attraction for their outer electrons and thus more readily attract electrons from other atoms. Larger atoms have more shielding and the outer shell is further from the nucleus → weaker attraction → less reactive. Reducing agent strength increases down the group.`},
+
+{m:'ES', q:'Describe halogen displacement reactions. Give the example of Cl₂ + KI.',
+ a:`A more reactive halogen displaces a less reactive halide ion.<br><span class="eq">Cl₂(aq) + 2KI(aq) → 2KCl(aq) + I₂(aq)</span>Ionic equation: Cl₂ + 2I⁻ → 2Cl⁻ + I₂<br>Cl₂ is reduced (gains e⁻); I⁻ is oxidised (loses e⁻). The colour change (iodine = brown in water) can be confirmed by adding organic solvent.`},
+
+{m:'ES', q:'What is OILRIG? Define oxidising and reducing agents.',
+ a:`<strong>OIL RIG</strong>: Oxidation Is Loss (of electrons), Reduction Is Gain (of electrons).<br><br><strong>Oxidising agent:</strong> gains electrons from another substance, causing it to be oxidised (the oxidising agent is itself reduced).<br><strong>Reducing agent:</strong> loses electrons to another substance, causing it to be reduced (the reducing agent is itself oxidised).`},
+
+{m:'ES', q:'Give the key rules for assigning oxidation states.',
+ a:`<ul><li>Elements alone = <strong>0</strong></li><li>Monoatomic ion = charge</li><li>F = <strong>−1</strong> always</li><li>O = <strong>−2</strong> (except peroxides: −1; with F: +2)</li><li>H = <strong>+1</strong> (except in metal hydrides: −1)</li><li>Group 1 = +1; Group 2 = +2; Group 3 = +3</li><li>Cl, Br, I = −1 unless bonded to more electronegative atoms</li><li>Sum of oxidation states = charge of species</li></ul>`},
+
+{m:'ES', q:'Describe the iodine–thiosulfate titration procedure.',
+ a:`Add 25 cm³ of oxidising agent to <em>excess</em> acidified potassium iodide → iodine forms. Titrate with sodium thiosulfate from a burette. Add starch near the endpoint (solution turns blue-black). Titrate until blue colour disappears.<br><span class="eq">I₂ + 2S₂O₃²⁻ → 2I⁻ + S₄O₆²⁻</span>mol I₂ = mol thiosulfate ÷ 2. Use the mole ratio to find the oxidising agent concentration.`},
+
+{m:'ES', q:'How is silver halide used to test for halide ions? How does ammonia solution help distinguish them?',
+ a:`Add dilute HNO₃ then AgNO₃: Ag⁺ + X⁻ → AgX(s).<br><ul><li>AgCl — <strong>white</strong>, dissolves in dilute NH₃</li><li>AgBr — <strong>cream</strong>, dissolves in concentrated NH₃</li><li>AgI — <strong>yellow</strong>, does NOT dissolve in NH₃</li></ul>HNO₃ removes interfering carbonate/sulfate ions.`},
+
+{m:'ES', q:'Describe the electrolysis of brine (concentrated NaCl) and state what is produced at each electrode.',
+ a:`<strong>Anode:</strong> 2Cl⁻(aq) → Cl₂(g) + 2e⁻ (concentrated brine required — dilute gives O₂ instead)<br><strong>Cathode:</strong> 2H⁺(aq) + 2e⁻ → H₂(g)<br><br>Na⁺ stays in solution (too reactive to be reduced). NaOH solution remains.`},
+
+{m:'ES', q:'Explain dynamic equilibrium and how the equilibrium constant Kc is interpreted.',
+ a:`<strong>Dynamic equilibrium:</strong> forward and backward reaction rates are equal; concentrations remain constant. Only possible in a closed system.<br><br>Kc = [products]^n / [reactants]^n<br><ul><li>Kc >> 1 → products strongly favoured</li><li>Kc = 1 → roughly equal</li><li>Kc << 1 → reactants strongly favoured</li></ul>`},
+
+{m:'ES', q:'How do changes in pressure, temperature, and concentration affect equilibrium position?',
+ a:`<ul><li><strong>Pressure ↑</strong> → equilibrium shifts to side with <em>fewer</em> gas moles.</li><li><strong>Temperature ↑</strong> → equilibrium shifts in <em>endothermic</em> direction.</li><li><strong>Temperature ↓</strong> → equilibrium shifts in <em>exothermic</em> direction.</li><li><strong>Concentration ↑ (reactant)</strong> → equilibrium shifts right to restore Kc.</li><li><strong>Concentration ↑ (product)</strong> → equilibrium shifts left.</li><li>Kc value <em>only changes</em> with temperature, not pressure or concentration.</li></ul>`},
+
+{m:'ES', q:'How is chlorine extracted from brine industrially, and what is it used for?',
+ a:`Extracted by electrolysis of concentrated brine. Chlorine is transported as a <strong>liquid</strong> (more dense per unit volume). It is:<ul><li>Used to sterilise water — kills bacteria and pathogens</li><li>Used in bleach products — breaks coloured molecule bonds via oxidation</li><li>An oxidising agent — risks fire if combined with flammables</li></ul>`},
+
+{m:'ES', q:'Define atom economy and explain why it matters.',
+ a:`<span class="eq">% Atom Economy = (RFM of desired products / RFM of all products) × 100</span>Higher atom economy = more efficient reaction = less waste. Important for industrial sustainability and cost.`},
+
+{m:'ES', q:'Why can\'t HBr and HI be made by reacting solid halide salts with concentrated H₂SO₄?',
+ a:`HBr and HI are strong enough <strong>reducing agents</strong> to reduce the H₂SO₄:<br><span class="eq">2HBr + H₂SO₄ → Br₂ + SO₂ + 2H₂O</span><span class="eq">8HI + H₂SO₄ → 4I₂ + H₂S + 4H₂O</span>HF and HCl cannot reduce H₂SO₄, so these are stable with it. Use concentrated phosphoric acid instead for HBr and HI.`},
+
+{m:'ES', q:'Explain the trend in H–X bond stability down Group 7.',
+ a:`Bond enthalpies decrease down Group 7 — HF is strongest, HI weakest. As the halogen gets larger, the bonding electrons are further from the nucleus, more shielded → less nuclear attraction → weaker bond.<br><br>HF and HCl don't thermally dissociate; HBr partially dissociates; HI fully dissociates when heated.`},
+
+// ══════════════════════════════════════════════════════
+// OZ — Ozone Layer
+// ══════════════════════════════════════════════════════
+{m:'OZ', q:'State the composition of the atmosphere (% or ppm for N₂, O₂, Ar, CO₂).',
+ a:`<ul><li>N₂ → 78%</li><li>O₂ → 21%</li><li>Ar → 1%</li><li>CO₂ → ~399 ppm (~0.04%)</li></ul>To convert ppm → %: divide by 10,000. To convert % → ppm: multiply by 10,000.`},
+
+{m:'OZ', q:'Compare the effects of electromagnetic radiation types on molecules.',
+ a:`<ul><li><strong>Microwaves</strong> — change rotational energy levels (10⁻²²→10⁻²⁰ J)</li><li><strong>Infrared</strong> — change vibrational energy levels (10⁻²⁰→10⁻¹⁹ J)</li><li><strong>Visible & UV</strong> — change electronic energy levels (10⁻¹⁹→10⁻¹⁶ J)</li></ul>Higher frequency → higher energy → can break bonds → photodissociation or ionisation.`},
+
+{m:'OZ', q:'What is photodissociation? How does UV and ozone interact in the stratosphere?',
+ a:`<strong>Photodissociation:</strong> UV breaks a chemical bond to form <strong>radicals</strong> (species with unpaired electrons).<br><br>Stratospheric ozone absorbs high-energy UV by breaking the O–O bond — protecting Earth's surface. Tropospheric ozone causes photochemical smog and respiratory irritation.`},
+
+{m:'OZ', q:'Distinguish homolytic and heterolytic bond fission.',
+ a:`<strong>Homolytic fission:</strong> one electron from the bond goes to each fragment → forms <strong>radicals</strong>. E.g. Br₂ → 2Br•<br><br><strong>Heterolytic fission:</strong> both electrons go to one fragment → forms <strong>ions</strong> (one positive, one negative). E.g. HCl → H⁺ + Cl⁻`},
+
+{m:'OZ', q:'Describe the three steps of a radical chain reaction.',
+ a:`<strong>1. Initiation:</strong> homolytic fission by UV to form two radicals from a stable molecule.<br><strong>2. Propagation:</strong> a radical reacts with a stable molecule to produce a new molecule + new radical. This step repeats — it's what makes it a chain reaction.<br><strong>3. Termination:</strong> two radicals combine to form one stable molecule — ends the chain.`},
+
+{m:'OZ', q:'What is activation enthalpy and how does it appear on an enthalpy diagram?',
+ a:`<strong>Activation enthalpy (Ea):</strong> the minimum kinetic energy required by colliding particles before a reaction can occur.<br><br>On an enthalpy diagram: the activation energy is the height of the energy "hill" that reactants must climb before descending to products. Catalysts provide a <em>lower Ea</em> pathway, but don't change overall ΔH.`},
+
+{m:'OZ', q:'How do temperature and pressure affect the rate of a reaction?',
+ a:`<strong>Temperature ↑</strong>: particles have more kinetic energy → move faster → more frequent collisions → more particles exceed Ea → rate increases significantly.<br><br><strong>Pressure ↑</strong>: more particles in same volume → more frequent collisions → rate increases.`},
+
+{m:'OZ', q:'How does a homogeneous catalyst work? Give the ozone layer example.',
+ a:`A <strong>homogeneous catalyst</strong> is in the same state as the reactants. It forms an <em>intermediate compound</em> (shown as a secondary energy peak on an enthalpy diagram) with a lower overall activation energy.<br><br><strong>Ozone example:</strong> Cl• radicals (from haloalkane photodissociation) catalyse ozone breakdown — ~1,500× faster. Cl is a homogeneous catalyst in the stratosphere.`},
+
+{m:'OZ', q:'Define electronegativity and state the trends across periods and up/down groups.',
+ a:`<strong>Electronegativity:</strong> a measure of an atom's ability to attract bonding electrons in a covalent bond.<br><br>Increases <em>across a period</em> (nuclear charge ↑, same shielding) and <em>up a group</em> (smaller atom → stronger nuclear pull on bonding electrons).<br>Fluorine has the highest electronegativity. Bonds are considered polar if they contain N, O, F, or Cl.`},
+
+{m:'OZ', q:'What are the three types of intermolecular forces in order of strength?',
+ a:`<ol><li><strong>Instantaneous Dipole – Induced Dipole (ID–ID):</strong> weakest; present in ALL molecules. Caused by momentary uneven electron distribution. Stronger with more electrons.</li><li><strong>Permanent Dipole – Permanent Dipole (PD–PD):</strong> between polar molecules. Stronger than ID–ID.</li><li><strong>Hydrogen bonds:</strong> strongest. Require H bonded to N, O, or F on one molecule, and lone pair on N/O/F on the other.</li></ol>`},
+
+{m:'OZ', q:'What conditions are required for hydrogen bond formation?',
+ a:`<strong>Molecule 1:</strong> must contain a highly δ⁺ hydrogen atom attached to a highly electronegative N, O, or F atom.<br><strong>Molecule 2:</strong> must contain a highly electronegative N, O, or F with at least one lone pair.<br><br>Hydrogen bonds are very strong because H is so small it can get very close to the lone pair.`},
+
+{m:'OZ', q:'Explain why halogens\' boiling points increase down Group 7.',
+ a:`Halogens are non-polar diatomic molecules → only <strong>ID–ID forces</strong>. As you go down the group, the atoms have more electrons → stronger instantaneous dipoles → stronger ID–ID forces → more thermal energy needed to overcome them → higher boiling point.`},
+
+{m:'OZ', q:'Define nucleophile and substitution. What is nucleophilic substitution?',
+ a:`<strong>Nucleophile:</strong> a molecule or anion with a lone pair of electrons that can donate to a δ⁺ atom to form a new covalent bond.<br><strong>Substitution:</strong> one atom/group in a molecule is replaced by another.<br><br>In <strong>nucleophilic substitution</strong>, the nucleophile attacks the δ⁺ carbon of a polar C–X bond in a haloalkane, displacing the halide ion.`},
+
+{m:'OZ', q:'Why does bond enthalpy dominate over bond polarity in nucleophilic substitution of haloalkanes?',
+ a:`Iodide is a weaker bond than Cl–C, so despite being less polar, C–I breaks more easily → reacts fastest. The rate order is C–I > C–Br > C–Cl > C–F (fastest to slowest). Demonstrated by reacting haloalkanes with aqueous AgNO₃/ethanol — I forms precipitate fastest.`},
+
+// ══════════════════════════════════════════════════════
+// CI — Chemical Industry
+// ══════════════════════════════════════════════════════
+{m:'CI', q:'Describe the structures and shapes of N₂, NH₃, and NH₄⁺, including bond angles and oxidation states.',
+ a:`<strong>N₂:</strong> diatomic, linear (180°), triple bond, N oxidation state = 0.<br><strong>NH₃:</strong> 3 bonding pairs + 1 lone pair → <em>pyramidal</em> shape (~107°). N: −3, H: +1.<br><strong>NH₄⁺:</strong> N accepts H⁺ via lone pair → 4 bonding pairs → <em>tetrahedral</em> (109.5°). N: −3, H: +1.`},
+
+{m:'CI', q:'Name the nitrogen oxides and describe each briefly.',
+ a:`<ul><li><strong>NO</strong> (Nitrogen Monoxide / Nitrogen(II) oxide) — colourless gas</li><li><strong>N₂O</strong> (Dinitrogen Monoxide / Nitrogen(I) oxide) — colourless gas, sweet smell ("laughing gas")</li><li><strong>NO₂</strong> (Nitrogen Dioxide / Nitrogen(IV) oxide) — brown gas, sharp odour</li></ul>`},
+
+{m:'CI', q:'Describe the test for ammonium compounds (NH₄⁺).',
+ a:`Add NaOH solution and heat:<br><span class="eq">NH₄⁺(aq) + OH⁻(aq) → NH₃(g) + H₂O(l)</span>Ammonia gas produced: has a characteristic smell AND turns <strong>damp red litmus paper blue</strong>. Also forms white fumes of NH₄Cl with HCl fumes.`},
+
+{m:'CI', q:'Describe the test for nitrate(V) ions (NO₃⁻).',
+ a:`Heat the solution with NaOH, then add a piece of <strong>Devarda's alloy</strong> (mainly Al and Cu with Zn). The aluminium reduces NO₃⁻ to NH₃, which turns damp red litmus blue and forms white fumes with HCl.`},
+
+{m:'CI', q:'State Le Chatelier\'s Principle and how changing pressure affects equilibrium.',
+ a:`<strong>Le Chatelier's Principle:</strong> if a system in equilibrium is disturbed, it shifts to <em>oppose</em> the change and re-establish equilibrium.<br><br><strong>Pressure ↑</strong> → equilibrium moves to the side with <em>fewer gas molecules</em> to reduce pressure. <strong>Pressure ↓</strong> → moves to the side with <em>more</em> gas molecules.`},
+
+{m:'CI', q:'State the Kc expression for aA + bB ⇌ cC + dD and explain what units it has.',
+ a:`<span class="eq">Kc = [C]ᶜ[D]ᵈ / [A]ᵃ[B]ᵇ</span>Units of Kc depend on the specific expression — they vary based on the total difference in power between numerator and denominator (e.g. mol dm⁻³ raised to some power). Concentrations used must be at <strong>equilibrium</strong>.`},
+
+// ══════════════════════════════════════════════════════
+// WM — What's in a Medicine
+// ══════════════════════════════════════════════════════
+{m:'WM', q:'Define primary, secondary, and tertiary alcohols with general formulae.',
+ a:`<strong>Primary:</strong> –OH on carbon bonded to one other carbon. General formula: RCH₂OH.<br><strong>Secondary:</strong> –OH on carbon bonded to two other carbons. General formula: RCH(OH)R.<br><strong>Tertiary:</strong> –OH on carbon bonded to three other carbons. General formula: R₂C(OH)R.<br>Exception: methanol (no other carbon) is primary.`},
+
+{m:'WM', q:'Describe the oxidation of primary, secondary, and tertiary alcohols with acidified K₂Cr₂O₇.',
+ a:`<strong>Primary + reflux:</strong> → carboxylic acid (orange to green colour change).<br><strong>Primary + distillation:</strong> → aldehyde (removed before further oxidation).<br><strong>Secondary + reflux:</strong> → ketone (no further oxidation).<br><strong>Tertiary:</strong> <em>cannot</em> be oxidised (no H on the carbon bearing –OH).`},
+
+{m:'WM', q:'Explain the purpose and procedure of heating under reflux.',
+ a:`<strong>Purpose:</strong> prevents loss of volatile/flammable reactants or products during extended heating.<br><br><strong>Procedure:</strong> add anti-bumping granules to pear-shaped flask, add reactants, attach a vertical condenser with water flowing in at the bottom and out at the top, heat.`},
+
+{m:'WM', q:'Describe how to purify an organic liquid product using a separating funnel.',
+ a:`Pour product into separating funnel with water → shake → allow layers to settle. Run off aqueous layer (contains soluble impurities). Add NaHCO₃ to remove acidic impurities; dilute acid to remove alkaline impurities. Dry with anhydrous MgSO₄ → filter → distil to get pure product.`},
+
+{m:'WM', q:'Describe the TLC (Thin Layer Chromatography) procedure.',
+ a:`Draw a pencil line 1 cm from base of silica plate. Spot samples on the line. Place in a beaker with solvent, cover with watch glass. Remove when solvent front reaches near the top. Dry, then locate spots with iodine or UV lamp. Calculate Rf values to identify compounds.`},
+
+{m:'WM', q:'Describe the procedure for recrystallisation.',
+ a:`Choose a solvent in which the desired substance is <em>soluble hot</em> but <em>insoluble cold</em>. Dissolve in minimum hot solvent. Filter hot to remove insoluble impurities. Allow filtrate to cool slowly — product crystallises; impurities remain in solution. Collect by vacuum filtration. Dry.`},
+
+{m:'WM', q:'Describe distillation.',
+ a:`Set up reflux apparatus with a <em>horizontal</em> condenser and thermometer in flask. Add anti-bumping granules. Heat gradually. Place collecting beaker when thermometer reads a few degrees below the known boiling point. Collect the distillate and stop heating.`},
+
+{m:'WM', q:'Describe the synthesis of aspirin.',
+ a:`<ol><li>Hydrolyse oil of wintergreen with NaOH under reflux. Add dilute HCl to neutralise → filter to get <strong>salicylic acid</strong>.</li><li>Esterify salicylic acid with ethanoic anhydride at room temperature with concentrated acid catalyst.</li><li>Cool in ice bath, add cold glacial ethanoic acid.</li><li>Filter, wash with ice-cooled distilled water, dry.</li><li>Recrystallise from ethanol.</li></ol>`},
+
+{m:'WM', q:'How is an ester formed from a carboxylic acid and an alcohol? What type of reaction is this?',
+ a:`Heat the alcohol and carboxylic acid under reflux with an acid catalyst (conc. H₂SO₄):<br><span class="eq">Acid + Alcohol ⇌ Ester + Water</span>This is an <strong>esterification</strong> and a <strong>condensation reaction</strong> (water released). The –O–R group in the ester comes from the alcohol.`},
+
+{m:'WM', q:'Describe how a carboxylic acid and an acid anhydride react with an alcohol.',
+ a:`Warming an alcohol with an acid anhydride: the –OH of the alcohol bonds to half the anhydride → forms an <strong>ester</strong> and the other half becomes a <strong>carboxylic acid</strong>. This is faster and doesn't require a catalyst, unlike the direct esterification with a carboxylic acid.`},
+
+{m:'WM', q:'Describe the dehydration of alcohols to form alkenes (two methods).',
+ a:`<strong>Method 1:</strong> Pass alcohol vapour over hot Al₂O₃ catalyst (300°C) — <em>elimination</em>.<br><br><strong>Method 2:</strong> Reflux with excess concentrated H₂SO₄ (dehydrating agent). H₂SO₄ protonates –OH, making it leave as H₂O. Use separating funnel to remove aqueous layer, then dry with anhydrous salt and distil.`},
+
+{m:'WM', q:'What are phenols and how do their properties differ from alcohols and carboxylic acids?',
+ a:`Phenols have –OH directly attached to a benzene ring (e.g. C₆H₅OH).<br><ul><li>They are <strong>weak acids</strong> — dissociate in water to form H⁺ and phenoxide ion.</li><li>React with <strong>alkalis</strong> but NOT with carbonates (too weakly acidic).</li><li>Carboxylic acids <em>do</em> react with carbonates — use this to distinguish them.</li><li>Phenols don't esterify with carboxylic acid alone (use acyl chloride instead).</li><li>Fe(III) chloride solution → <strong>purple</strong> colour with phenols.</li></ul>`},
+
+{m:'WM', q:'State the functional groups and general formulae for carboxylic acids, aldehydes, ketones, acid anhydrides, esters, and ethers.',
+ a:`<ul><li><strong>Carboxylic acid:</strong> RCOOH — weak acid, –oic acid suffix</li><li><strong>Aldehyde:</strong> RCHO — carbonyl at end of chain</li><li><strong>Ketone:</strong> R–CO–R — carbonyl in chain, suffix –one</li><li><strong>Acid Anhydride:</strong> (RCO)₂O</li><li><strong>Ester:</strong> RCOOR</li><li><strong>Ether:</strong> R–O–R — isomers of alcohols</li></ul>`},
+
+// ══════════════════════════════════════════════════════
+// PL — Polymers of Life
+// ══════════════════════════════════════════════════════
+{m:'PL', q:'State the general formula and naming convention for carboxylic acids.',
+ a:`<strong>Saturated:</strong> CₙH₂ₙ₊₁COOH. General formula: R–COOH (carboxyl group).<br>Naming: parent alkane → replace final "-e" with <strong>"-oic acid"</strong>. Carboxyl carbon = C1.`},
+
+{m:'PL', q:'State the general formula and naming convention for esters.',
+ a:`<strong>General formula:</strong> RCOOR'.<br>R comes from the carboxylic acid; R' from the alcohol.<br>Naming: [alcohol-derived group]-yl [acid-derived]-oate.<br>E.g. ethanol + propanoic acid → <strong>ethyl propanoate</strong>.`},
+
+{m:'PL', q:'State the general formula and naming convention for aldehydes.',
+ a:`<strong>General formula:</strong> RCHO (CₙH₂ₙO for saturated non-cyclic).<br>Naming: longest chain with CHO → replace "-e" with <strong>"-al"</strong>. Aldehyde carbon = C1.`},
+
+{m:'PL', q:'State the general formula and naming convention for ketones.',
+ a:`<strong>General formula:</strong> R–CO–R' (CₙH₂ₙO).<br>Naming: longest chain with C=O → replace "-e" with <strong>"-one"</strong>. Add locant for the carbonyl carbon, numbering from the end closest to it.`},
+
+{m:'PL', q:'State general formulae and naming for: acid anhydrides, acyl chlorides, primary amides, diamines, and nylons.',
+ a:`<ul><li><strong>Acid anhydride:</strong> (RCO)₂O — name: [acid name(s)] anhydride</li><li><strong>Acyl chloride:</strong> R–COCl — name: replace "-ic acid" with "-oyl chloride"</li><li><strong>Primary amide:</strong> R–CONH₂ — name: replace "-oic acid" with "-amide"</li><li><strong>Diamine:</strong> H₂N–(CH₂)ₙ–NH₂ — suffix "-diamine"</li><li><strong>Nylon:</strong> named by carbon count of diamine then dicarboxylic acid, e.g. Nylon-6,6</li></ul>`},
+
+{m:'PL', q:'Compare addition and condensation polymerisation.',
+ a:`<strong>Addition:</strong> alkene monomers with C=C double bond; one monomer type; <em>no by-product</em>.<br><br><strong>Condensation:</strong> two functional groups per monomer (e.g. –COOH and –OH or –NH₂); usually two different monomer types; <em>small molecule eliminated</em> (H₂O or HCl); can be hydrolysed.`},
+
+{m:'PL', q:'Describe the condensation polymer types: polyesters and polyamides.',
+ a:`<strong>Polyester:</strong> diol + dicarboxylic acid → –COO– linkage (ester link) + H₂O.<br><strong>Polyamide (nylon):</strong> diamine + dicarboxylic acid → –CONH– linkage (amide link) + H₂O.<br><br>Both can also be made from a single bifunctional monomer (e.g. amino acid → polyamide).`},
+
+{m:'PL', q:'Describe the hydrolysis products of esters under acid and alkaline conditions.',
+ a:`<strong>Acid hydrolysis (reflux, dilute acid):</strong> ester → <em>carboxylic acid + alcohol</em>. Reversible.<br><br><strong>Alkaline hydrolysis (reflux, dilute alkali):</strong> ester → <em>carboxylate salt + alcohol</em>. The carboxylic acid reacts with the alkali. Irreversible (drives reaction to completion).`},
+
+{m:'PL', q:'Describe the hydrolysis products of amides under acid and alkaline conditions.',
+ a:`<strong>Acid hydrolysis:</strong> amide → carboxylic acid + <em>alkyl ammonium ion</em> (amine acts as base → accepts H⁺ from acid → RNH₃⁺).<br><br><strong>Alkaline hydrolysis:</strong> amide → <em>carboxylate salt + amine</em>. Carboxylic acid produced reacts with the alkali.`},
+
+{m:'PL', q:'Describe the acidity of carboxylic acids and their reactions with metals, alkalis, and carbonates.',
+ a:`Carboxylic acids donate H⁺ (proton) when dissolved in water, forming carboxylate ions (R–COO⁻).<br><ul><li>+ metal → <strong>salt + H₂</strong></li><li>+ metal oxide → <strong>salt + water</strong></li><li>+ metal carbonate → <strong>salt + water + CO₂</strong></li><li>+ metal hydroxide (alkali) → <strong>salt + water</strong></li></ul>`},
+
+{m:'PL', q:'Describe the basicity of amines and how they react with acids.',
+ a:`Amines have a <strong>lone pair on the nitrogen</strong> → act as bases (accept protons via dative covalent bond). They are soluble due to hydrogen bonding with water (longer chains → less soluble as hydrophobic C chain dominates).<br><span class="eq">R–NH₂ + HCl → R–NH₃⁺Cl⁻</span>`},
+
+{m:'PL', q:'What are the reactions of acyl chlorides with amines and alcohols?',
+ a:`Both reactions occur at <strong>room temperature</strong> and produce HCl:<br><span class="eq">Amine + RCOCl → Secondary amide + HCl</span><span class="eq">Alcohol + RCOCl → Ester + HCl</span>Both are nucleophilic substitution reactions and condensation reactions (HCl eliminated).<br><strong>Test for acyl chloride:</strong> add alcohol → if damp blue litmus turns red, HCl released → confirmed.`},
+
+{m:'PL', q:'Describe the primary, secondary, and tertiary structure of proteins.',
+ a:`<strong>Primary structure:</strong> the sequence of amino acid residues.<br><strong>Secondary structure:</strong> coiling into an α-helix or folding into β-sheets, held by <em>hydrogen bonds</em> between –NH and –C=O groups on peptide links.<br><strong>Tertiary structure:</strong> 3D folding of the secondary structure, held by H-bonds, ID–ID forces, ionic bonds, and S–S covalent bonds.`},
+
+{m:'PL', q:'Describe the general structure of amino acids, peptide bond formation, and zwitterions.',
+ a:`<strong>Amino acid:</strong> H₂N–CHR–COOH — contains both amine and carboxyl groups.<br><strong>Peptide bond:</strong> –CONH– (secondary amide link) formed by condensation polymerisation, releasing H₂O.<br><strong>Zwitterion:</strong> internal proton transfer → –NH₃⁺ and –COO⁻ groups on same molecule. Acts as a <em>buffer</em> (absorbs H⁺ or OH⁻).`},
+
+{m:'PL', q:'Define chiral centre and enantiomers. What is optical isomerism?',
+ a:`A <strong>chiral carbon</strong> is bonded to <em>four different groups</em>. A <strong>chiral molecule</strong> is non-superimposable on its mirror image.<br><br><strong>Enantiomers</strong> (optical isomers): non-superimposable mirror image molecules. They rotate plane-polarised light in opposite directions.`},
+
+{m:'PL', q:'Describe the structure of DNA and how its backbone forms.',
+ a:`DNA is made of nucleotide monomers: phosphate + deoxyribose + base. The phosphate–sugar backbone is formed by <strong>condensation polymerisation</strong> (H₂O lost between phosphate OH and sugar CH₂OH).<br><br>Two strands form a double helix, held by <strong>hydrogen bonds</strong> between complementary bases: A–T (2 H-bonds), C–G (3 H-bonds). RNA uses ribose and uracil (instead of thymine).`},
+
+{m:'PL', q:'Describe paper chromatography for identifying amino acids.',
+ a:`<ol><li>Spot samples and references on a pencil line 1 cm from base.</li><li>Suspend in solvent; cover to prevent evaporation.</li><li>Remove when solvent front nears the top; mark the front.</li><li>Dry; locate spots with iodine, ninhydrin, or UV light.</li><li>Calculate Rf = (distance spot travelled) / (distance solvent front travelled). Compare with known standards.</li></ol>`},
+
+{m:'PL', q:'Describe enzyme characteristics: specificity, temperature sensitivity, pH sensitivity, and competitive inhibition.',
+ a:`Enzymes are <strong>highly specific</strong> catalysts — one substrate fits one active site (determined by precise 3D tertiary structure). R-groups bind the substrate via weak H-bonds or ionic bonds.<br><br>Increasing temperature or changing pH beyond optimum distorts the active site shape (denatures it).<br><br><strong>Competitive inhibitors</strong> fit the active site but cannot react → block substrate access.`},
+
+{m:'PL', q:'Describe the rate vs. substrate concentration curve for an enzyme-catalysed reaction.',
+ a:`Rate increases with [substrate] until all active sites are occupied → <strong>plateau (maximum rate)</strong> is reached. Beyond this, rate is limited by how fast product leaves the active site (not substrate concentration). Adding more enzyme raises the maximum rate.`},
+
+{m:'PL', q:'What is a pharmacophore and how does it interact with receptor sites?',
+ a:`The <strong>pharmacophore</strong> is the specific part of a drug molecule responsible for its pharmacological effect. It:<ul><li>Fits receptor sites by size, shape, and orientation.</li><li>Forms weak interactions: H-bonding, metal coordination, ionic bonds, dipole–dipole.</li><li>Can be modified (changing functional groups) to increase effectiveness or reduce side effects.</li></ul>`},
+
+// ══════════════════════════════════════════════════════
+// MISSING YEAR 1 TWEAKS (EL, DF, OZ, ES, WM)
+// ══════════════════════════════════════════════════════
+{m:'EL', q:'Describe the use of a mass spectrometer to determine relative atomic mass.', a:'A mass spectrometer separates ions based on their <strong>mass-to-charge ratio (m/z)</strong>. The output shows the relative abundance of each isotope.<br><br>RAM is calculated by: Σ(isotopic mass × relative abundance) / total abundance.'},
+{m:'EL', q:'List the regions of the electromagnetic spectrum in order of increasing frequency and energy (decreasing wavelength).', a:'Radio waves → Microwaves → Infrared → Visible Light → Ultraviolet → X-Rays → Gamma Rays.'},
+{m:'EL', q:'Describe the structure of a sodium chloride type lattice.', a:'A <strong>giant ionic lattice</strong> where each Na⁺ ion is octahedrally coordinated by 6 Cl⁻ ions, and each Cl⁻ is surrounded by 6 Na⁺ ions (6:6 coordination), forming a face-centered cubic structure.'},
+
+{m:'DF', q:'Distinguish between full, shortened (condensed), and skeletal structural formulae.', a:'<strong>Full:</strong> shows every atom and every bond (displayed formula).<br><strong>Shortened:</strong> groups atoms together (e.g., CH₃CH₂OH) without showing all bonds.<br><strong>Skeletal:</strong> zig-zag line where vertices/ends represent carbon atoms and hydrogen atoms on carbons are omitted. Functional groups are shown.'},
+{m:'DF', q:'Compare the products of complete and incomplete combustion of hydrocarbons.', a:'<strong>Complete combustion:</strong> occurs in excess oxygen → produces <strong>CO₂ and H₂O</strong>.<br><strong>Incomplete combustion:</strong> occurs in limited oxygen → produces <strong>CO (toxic) or C (soot), and H₂O</strong>.'},
+
+{m:'OZ', q:'State the equations linking energy, frequency, wavelength, and the speed of light.', a:'<span class="eq">E = h × f</span><span class="eq">c = f × λ</span>Where E = energy (J), h = Planck constant, f = frequency (Hz), c = speed of light (3×10⁸ m s⁻¹), and λ = wavelength (m).'},
+
+{m:'ES', q:'Describe the four stages of extracting bromine from sea water.', a:'1. <strong>Oxidation:</strong> Seawater is acidified, then chlorine gas displaces Br⁻ ions: Cl₂ + 2Br⁻ → 2Cl⁻ + Br₂.<br>2. <strong>Removal:</strong> Br₂ vapour is blown out with air.<br>3. <strong>Reduction:</strong> Reacted with SO₂ and water to concentrate it: Br₂ + SO₂ + 2H₂O → 2HBr + H₂SO₄.<br>4. <strong>Re-oxidation:</strong> Reacted with Cl₂ again to yield pure Br₂: 2HBr + Cl₂ → Br₂ + 2HCl, then dried with conc. H₂SO₄.'},
+{m:'ES', q:'State the rules for discharge of ions at the electrodes during electrolysis of aqueous solutions.', a:'<strong>Cathode (-):</strong> The less reactive element discharges. If the metal is more reactive than hydrogen (e.g. Na), <strong>H₂ gas</strong> forms. If less reactive (e.g. Cu), the <strong>metal</strong> forms.<br><strong>Anode (+):</strong> If concentrated halide ions (Cl⁻, Br⁻, I⁻) are present, the <strong>halogen</strong> forms. Otherwise, <strong>O₂ gas</strong> forms from OH⁻ / H₂O.'},
+
+{m:'WM', q:'How is Infrared (IR) Spectroscopy used to identify organic compounds?', a:'IR radiation causes specific covalent bonds to vibrate (stretch/bend). Different bonds absorb specific frequencies. By comparing the absorption peaks to data tables (e.g., broad peak at 3200-3600 cm⁻¹ for -OH, sharp peak at ~1700 cm⁻¹ for C=O), you can identify <strong>functional groups</strong>.'},
+{m:'WM', q:'Explain the significance of the M⁺ and M⁺+1 peaks in a mass spectrum.', a:'<strong>M⁺ peak (molecular ion):</strong> The heaviest major peak, gives the <strong>relative molecular mass</strong> of the intact molecule.<br><strong>M⁺+1 peak:</strong> A small peak one unit heavier than M⁺, caused by the natural abundance of the <strong>carbon-13 (¹³C)</strong> isotope (~1.1%).'},
+{m:'WM', q:'State the main principles of Green Chemistry in industrial processes.', a:'Designing chemical processes that reduce or eliminate hazardous substances. Key principles include: maximizing <strong>atom economy</strong>, using <strong>renewable feedstocks</strong>, designing safer chemicals, using catalysts rather than stoichiometric reagents, and working at lower temperatures/pressures to save energy.'},
+
+// ══════════════════════════════════════════════════════
+// MISSING CHEMICAL INDUSTRY (CI) & POLYMERS OF LIFE (PL)
+// ══════════════════════════════════════════════════════
+{m:'CI', q:'Define Rate of Reaction, Order of Reaction, and the Rate Equation.', a:'<strong>Rate of reaction:</strong> Change in concentration of a reactant/product per unit time.<br><strong>Rate equation:</strong> Rate = k[A]ᵐ[B]ⁿ, where k is the rate constant, and m/n are the orders.<br><strong>Order of reaction:</strong> The power to which the concentration of a reactant is raised in the rate equation (0, 1, or 2).'},
+{m:'CI', q:'How do you determine a reaction\'s half-life from a concentration-time graph, and what does it indicate about the order?', a:'<strong>Half-life (t½):</strong> The time taken for the reactant concentration to halve.<br>If t½ is <strong>constant</strong>, the reaction is <strong>first-order</strong> with respect to that reactant.'},
+{m:'CI', q:'State the Arrhenius equation and explain its terms.', a:'<span class="eq">k = Ae^(-Ea/RT)</span><strong>k</strong> = rate constant<br><strong>A</strong> = pre-exponential factor (collision frequency)<br><strong>Ea</strong> = activation energy (J mol⁻¹)<br><strong>R</strong> = gas constant (8.31 J K⁻¹ mol⁻¹)<br><strong>T</strong> = temperature (K).<br>Taking the natural log gives: ln(k) = -Ea/R (1/T) + ln(A).'},
+{m:'CI', q:'What is the rate-determining step?', a:'The <strong>slowest step</strong> in a multi-step reaction mechanism. It determines the overall rate. Any species that appears in the rate equation must be involved in the rate-determining step or a prior fast step.'},
+
+{m:'PL', q:'How does High-Resolution Mass Spectrometry differ from standard mass spec?', a:'It measures m/z values to <strong>several decimal places</strong> (e.g., 4 d.p.). Because precise isotopic masses are not exact whole numbers, it allows you to distinguish between molecules that have the same whole-number nominal mass (e.g., CO and N₂).'},
+{m:'PL', q:'What information do Proton (¹H) and Carbon-13 (¹³C) NMR spectra provide?', a:'<strong>¹³C NMR:</strong> The number of peaks = number of <em>different carbon environments</em>. Chemical shift indicates the type of carbon.<br><strong>¹H NMR:</strong> The number of peaks = number of <em>different proton environments</em>. The peak area (integration) = ratio of protons. <strong>Splitting patterns</strong> (n+1 rule) show the number of adjacent protons.'},
+
+// ══════════════════════════════════════════════════════
+// NEW MODULE: DM — Developing Metals
+// ══════════════════════════════════════════════════════
+{m:'DM', q:'Define a transition metal and explain why zinc and scandium are often not considered typical transition metals.', a:'A transition metal is a d-block element that forms at least one stable ion with an <strong>incompletely filled d-subshell</strong>.<br><br><strong>Scandium</strong> only forms Sc³⁺ (empty d-subshell).<br><strong>Zinc</strong> only forms Zn²⁺ (completely full d-subshell). Therefore, they lack typical transition metal properties.'},
+{m:'DM', q:'What is a ligand and what are bidentate and polydentate ligands?', a:'A <strong>ligand</strong> is a molecule or ion that donates a lone pair of electrons to a central metal ion, forming a <strong>dative covalent (coordinate) bond</strong>.<br><strong>Bidentate:</strong> donates two lone pairs from different atoms (e.g., ethanedioate, en).<br><strong>Polydentate:</strong> donates multiple lone pairs (e.g., EDTA⁴⁻ donates 6).'},
+{m:'DM', q:'Explain the origin of colour in transition metal complexes.', a:'Ligands approach the metal ion and cause the five d-orbitals to <strong>split into two different energy levels</strong>. Electrons absorb visible light to jump to the higher energy level (transition). The color observed is the <strong>complementary color</strong> (the frequencies not absorbed).'},
+{m:'DM', q:'State the colours of aqueous Fe²⁺, Fe³⁺, and Cu²⁺ ions.', a:'<ul><li><strong>Fe²⁺(aq):</strong> Pale green</li><li><strong>Fe³⁺(aq):</strong> Yellow / Pale brown</li><li><strong>Cu²⁺(aq):</strong> Pale blue</li></ul>'},
+{m:'DM', q:'What is a standard electrode potential (E°) and how is standard cell potential (E°cell) calculated?', a:'<strong>E°</strong> is the voltage of a half-cell compared to a standard hydrogen electrode under standard conditions (298K, 1 mol dm⁻³, 1 atm).<br><span class="eq">E°cell = E°(positive electrode) - E°(negative electrode)</span>A positive E°cell indicates a <strong>feasible</strong> thermodynamic reaction.'},
+{m:'DM', q:'Explain rusting in terms of electrochemical processes.', a:'Rusting is an electrochemical process where iron acts as the anode and is oxidised:<br>Fe → Fe²⁺ + 2e⁻<br>Oxygen and water act as the cathode and are reduced:<br>O₂ + 2H₂O + 4e⁻ → 4OH⁻<br>The ions combine to form iron(II) hydroxide, which further oxidises to hydrated iron(III) oxide (rust).'},
+
+// ══════════════════════════════════════════════════════
+// NEW MODULE: CD — Colour by Design
+// ══════════════════════════════════════════════════════
+{m:'CD', q:'Compare the Kekulé model of benzene with the delocalised model.', a:'<strong>Kekulé:</strong> A planar ring with alternating C-C and C=C bonds.<br><strong>Delocalised model:</strong> A planar ring where each carbon forms 3 σ bonds, and the remaining p-orbital overlaps sideways, creating a ring of <strong>delocalised π electrons</strong> above and below the plane. This provides extra thermodynamic stability.'},
+{m:'CD', q:'Provide the mechanism and conditions for the nitration of benzene.', a:'<strong>Conditions:</strong> Concentrated HNO₃ and conc. H₂SO₄ catalyst, 50°C.<br><strong>Mechanism (Electrophilic Substitution):</strong><br>1. Electrophile formation: HNO₃ + H₂SO₄ → <strong>NO₂⁺</strong> + HSO₄⁻ + H₂O<br>2. Delocalised ring donates electron pair to NO₂⁺, forming an unstable intermediate.<br>3. H⁺ is lost from the ring, restoring delocalisation and regenerating the H₂SO₄ catalyst.'},
+{m:'CD', q:'How are diazonium compounds and azo dyes formed?', a:'<strong>1. Diazotisation:</strong> React an aromatic amine (e.g. phenylamine) with nitrous acid (NaNO₂ + HCl) at <strong><10°C</strong> to form a diazonium salt (contains -N≡N⁺).<br><strong>2. Coupling:</strong> React the diazonium salt with a phenol or another amine under alkaline conditions. The diazonium ion acts as an electrophile, linking the rings via an <strong>azo bridge (-N=N-)</strong> to form a brightly coloured dye.'},
+{m:'CD', q:'What is a chromophore?', a:'The part of a dye molecule responsible for its colour. It typically consists of extended systems of <strong>delocalised electrons</strong> (e.g., alternating double/single bonds, benzene rings, azo groups). It absorbs specific frequencies of visible light.'},
+{m:'CD', q:'Outline the principles of Gas-Liquid Chromatography (GLC).', a:'1. Sample is injected and carried by an <strong>inert carrier gas</strong> (mobile phase).<br>2. It passes through a column coated with a <strong>high-boiling liquid</strong> (stationary phase) on a solid support.<br>3. Components separate based on their relative solubility/affinity for the liquid vs gas.<br>4. They are identified by their <strong>retention times</strong>.'},
+{m:'CD', q:'State the reagents and observations used to test for aldehydes.', a:'<strong>Tollens\' reagent:</strong> Warm with the aldehyde → silver mirror forms (Ag⁺ reduced to Ag).<br><strong>Fehling\'s / Benedict\'s solution:</strong> Warm with the aldehyde → blue solution turns to a <strong>brick-red precipitate</strong> (Cu²⁺ reduced to Cu₂O).<br>Ketones do not react with either.'},
+{m:'CD', q:'Describe the reaction of aldehydes and ketones with HCN.', a:'They undergo <strong>nucleophilic addition</strong> with HCN (often generated from NaCN/KCN and acid) to form <strong>hydroxynitriles (cyanohydrins)</strong>.<br>The CN⁻ nucleophile attacks the δ+ carbon of the C=O group, followed by protonation of the oxygen.'}
+
+];
+
+// ─── APP STATE ─────────────────────────────────────────────────────────────
+let currentModule = 'ALL';
+let deck = [];
+let idx = 0;
+let isFlipped = false;
+let scores = { correct: 0, hard: 0, again: 0 };
+let missedCards = [];
+
+const modules = ['ALL','EL','DF','ES','OZ','CI','WM','PL','DM','CD'];
+const moduleColors = {EL:'#7ec89a',DF:'#c8a96e',ES:'#7eb8c8',OZ:'#b87ec8',CI:'#c87e7e',WM:'#c8c47e',PL:'#9eb87e',DM:'#c88a7e',CD:'#a87ec8',ALL:'#8888aa'};
+
+function buildTabs() {
+  const t = document.getElementById('tabs');
+  modules.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (m==='ALL'?' active':'');
+    btn.textContent = m === 'ALL' ? 'All Modules' : m;
+    btn.onclick = () => selectModule(m);
+    btn.dataset.m = m;
+    t.appendChild(btn);
+  });
+}
+
+function selectModule(m) {
+  currentModule = m;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.m===m));
+  startDeck();
+}
+
+function shuffle(arr) {
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+function startDeck() {
+  deck = shuffle([...(currentModule==='ALL' ? allCards : allCards.filter(c=>c.m===currentModule))]);
+  idx = 0;
+  scores = { correct:0, hard:0, again:0 };
+  missedCards = [];
+  document.getElementById('doneScreen').style.display = 'none';
+  document.getElementById('cardScene').style.display = '';
+  document.getElementById('flipBtnRow').style.display = '';
+  document.getElementById('ratingRow').classList.add('hidden');
+  updateStats();
+  showCard();
+}
+
+function showCard() {
+  if(idx >= deck.length) { showDone(); return; }
+  const card = deck[idx];
+
+  // Reset flip
+  isFlipped = false;
+  const inner = document.getElementById('cardInner');
+  inner.classList.remove('flipped');
+
+  // Set content
+  document.getElementById('frontTag').textContent = card.m;
+  document.getElementById('backTag').textContent = card.m;
+  document.getElementById('cardQuestion').innerHTML = card.q;
+  document.getElementById('cardAnswer').innerHTML = card.a;
+
+  // Style module tag colour
+  const col = moduleColors[card.m] || '#aaa';
+  document.getElementById('frontTag').style.color = col;
+  document.getElementById('backTag').style.color = col;
+
+  // Buttons
+  document.getElementById('flipBtnRow').classList.remove('hidden');
+  document.getElementById('ratingRow').classList.add('hidden');
+
+  // Animate card in
+  const scene = document.getElementById('cardScene');
+  scene.style.animation = 'none';
+  void scene.offsetWidth;
+  scene.style.animation = 'cardIn 0.3s ease both';
+
+  updateStats();
+  updateProgress();
+}
+
+function flipCard() {
+  if(!deck[idx]) return;
+  isFlipped = !isFlipped;
+  document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+  if(isFlipped) {
+    document.getElementById('flipBtnRow').classList.add('hidden');
+    document.getElementById('ratingRow').classList.remove('hidden');
+  } else {
+    document.getElementById('flipBtnRow').classList.remove('hidden');
+    document.getElementById('ratingRow').classList.add('hidden');
+  }
+}
+
+function rateCard(rating) {
+  // 0=again, 1=hard, 2=good, 3=easy
+  if(rating === 0) { scores.again++; missedCards.push(deck[idx]); }
+  else if(rating === 1) scores.hard++;
+  else scores.correct++;
+
+  idx++;
+  showCard();
+}
+
+function updateStats() {
+  const total = deck.length;
+  const remaining = Math.max(0, total - idx);
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statRemaining').textContent = remaining;
+  document.getElementById('statCorrect').textContent = scores.correct;
+  document.getElementById('statAgain').textContent = scores.again;
+}
+
+function updateProgress() {
+  const pct = deck.length > 0 ? Math.round((idx / deck.length) * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = idx + ' / ' + deck.length;
+}
+
+function showDone() {
+  document.getElementById('cardScene').style.display = 'none';
+  document.getElementById('flipBtnRow').style.display = 'none';
+  document.getElementById('ratingRow').classList.add('hidden');
+  document.getElementById('doneScreen').style.display = 'block';
+  document.getElementById('doneCorrect').textContent = scores.correct;
+  document.getElementById('doneHard').textContent = scores.hard;
+  document.getElementById('doneAgain').textContent = scores.again;
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = deck.length + ' / ' + deck.length;
+}
+
+function restartDeck() { startDeck(); }
+
+function restartAgain() {
+  if(missedCards.length === 0) { startDeck(); return; }
+  deck = shuffle([...missedCards]);
+  idx = 0;
+  scores = { correct:0, hard:0, again:0 };
+  missedCards = [];
+  document.getElementById('doneScreen').style.display = 'none';
+  document.getElementById('cardScene').style.display = '';
+  document.getElementById('flipBtnRow').style.display = '';
+  updateStats();
+  showCard();
+}
+
+// ─── KEYBOARD SHORTCUTS ────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if(e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if(!isFlipped) flipCard(); }
+  if(isFlipped) {
+    if(e.key === '1') rateCard(0);
+    if(e.key === '2') rateCard(1);
+    if(e.key === '3') rateCard(2);
+    if(e.key === '4') rateCard(3);
+  }
+});
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+buildTabs();
+startDeck();
+</script>
+</body>
+</html>
+
+```
